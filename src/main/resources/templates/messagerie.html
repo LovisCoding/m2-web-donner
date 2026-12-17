@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Messages - Donner</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header th:replace="~{fragments :: header}"></header>
+
+    <main>
+        <h1>Messages</h1>
+
+        <p th:if="${conversations.isEmpty()}">Aucune conversation. Contactez un donateur depuis une annonce.</p>
+
+        <div class="card" th:each="m : ${conversations}" th:with="autre=${m.otherThan(moi)}">
+            <h3><a th:href="@{/messages/{id}(id=${autre.id})}" th:text="${autre.name}">Camille</a></h3>
+            <p>
+                <span th:text="${m.sender.id == moi ? 'Vous' : m.sender.name}">Vous</span> :
+                <span th:text="${#strings.abbreviate(m.content, 80)}">Bonjour</span>
+            </p>
+            <p th:text="${dateFormat.format(m.sentAt)}">18/11/2026 10:00</p>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

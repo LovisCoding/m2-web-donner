@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="'Conversation avec ' + ${interlocuteur.name} + ' - Donner'">Conversation - Donner</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header th:replace="~{fragments :: header}"></header>
+
+    <main>
+        <a href="/messages">Retour aux messages</a>
+
+        <h1 th:text="'Conversation avec ' + ${interlocuteur.name}">Conversation avec Camille</h1>
+
+        <p th:if="${messages.isEmpty()}">Aucun message pour l'instant.</p>
+
+        <div class="card" th:each="m : ${messages}">
+            <p>
+                <strong th:text="${m.sender.id == moi ? 'Vous' : m.sender.name}">Vous</strong>,
+                le <span th:text="${dateFormat.format(m.sentAt)}">18/11/2026 10:00</span>
+                <th:block th:if="${m.listing != null}">
+                    à propos de <a th:href="@{/annonces/{id}(id=${m.listing.id})}" th:text="${m.listing.title}">Chaise</a>
+                </th:block>
+            </p>
+            <p th:text="${m.content}">Bonjour</p>
+        </div>
+
+        <form th:action="@{/messages/{id}(id=${interlocuteur.id})}" method="post">
+            <label>Répondre :
+                <textarea name="contenu" rows="3" maxlength="2000" required></textarea>
+            </label>
+            <button type="submit">Envoyer</button>
+        </form>
+    </main>
+
+    <footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

@@ -25,6 +25,7 @@ Base H2 embarquée en développement (`./data/donner`), console sur `/h2-console
 | `/annonces/{id}/supprimer` | POST | Suppression (propriétaire) |
 | `/annonces/{id}/favoris` | POST | Ajout aux favoris (connecté) |
 | `/annonces/{id}/favoris/supprimer` | POST | Retrait des favoris (connecté) |
+| `/annonces/{id}/messages` | POST | Message au donateur (`contenu`, connecté) |
 | `/recherches` | POST | Sauvegarde de la recherche courante (connecté) |
 | `/recherches/{id}/notifications` | POST | Active/désactive les notifications (`actif`, propriétaire) |
 | `/recherches/{id}/supprimer` | POST | Suppression d'une recherche (propriétaire) |
@@ -33,6 +34,8 @@ Base H2 embarquée en développement (`./data/donner`), console sur `/h2-console
 | `/lots/{id}/annonces` | POST | Ajout d'une de ses annonces au lot (`annonceId`, propriétaire) |
 | `/lots/{id}/annonces/{annonceId}/supprimer` | POST | Retrait d'une annonce du lot (propriétaire) |
 | `/mon-espace` | GET | Mes annonces, favoris, recherches et lots (connecté) |
+| `/messages` | GET | Boîte de réception, une ligne par conversation (connecté) |
+| `/messages/{personId}` | GET, POST | Fil de conversation / réponse (`contenu`, connecté) |
 | `/inscription` | GET, POST | Création de compte |
 | `/login`, `/logout` | GET, POST | Connexion / déconnexion |
 
@@ -54,6 +57,11 @@ Authentification HTTP Basic (e-mail + mot de passe). Sans identifiants : 401, su
 | `/api/personnes/{id}/lots` | GET, POST | Lots de la personne (`{"name"}`, elle seule) |
 | `/api/lots/{id}` | GET, DELETE | Détail / suppression d'un lot (propriétaire) |
 | `/api/lots/{lotId}/annonces/{annonceId}` | POST, DELETE | Ajout / retrait d'une annonce (même propriétaire, sinon 400) |
+| `/api/personnes/{id}/messages` | GET | Messages envoyés et reçus (elle seule) |
+| `/api/messages` | POST | Envoi (`{"recipientId", "listingId", "content"}`, `listingId` facultatif) |
+| `/api/messages/{id}` | GET | Détail (expéditeur ou destinataire) |
+
+Supprimer une annonce garde les messages qui étaient liés.
 
 À la création d'une annonce, les recherches sauvegardées correspondantes (notifications actives, hors propriétaire) sont notifiées ; la notification est simulée dans les logs.
 
