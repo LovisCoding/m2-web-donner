@@ -28,7 +28,11 @@ Base H2 embarquée en développement (`./data/donner`), console sur `/h2-console
 | `/recherches` | POST | Sauvegarde de la recherche courante (connecté) |
 | `/recherches/{id}/notifications` | POST | Active/désactive les notifications (`actif`, propriétaire) |
 | `/recherches/{id}/supprimer` | POST | Suppression d'une recherche (propriétaire) |
-| `/mon-espace` | GET | Mes annonces, favoris et recherches (connecté) |
+| `/lots` | POST | Création d'un lot (`nom`, connecté) |
+| `/lots/{id}/supprimer` | POST | Suppression d'un lot (propriétaire) |
+| `/lots/{id}/annonces` | POST | Ajout d'une de ses annonces au lot (`annonceId`, propriétaire) |
+| `/lots/{id}/annonces/{annonceId}/supprimer` | POST | Retrait d'une annonce du lot (propriétaire) |
+| `/mon-espace` | GET | Mes annonces, favoris, recherches et lots (connecté) |
 | `/inscription` | GET, POST | Création de compte |
 | `/login`, `/logout` | GET, POST | Connexion / déconnexion |
 
@@ -47,6 +51,9 @@ Authentification HTTP Basic (e-mail + mot de passe). Sans identifiants : 401, su
 | `/api/personnes/{id}/recherches` | GET, POST | Recherches sauvegardées (`{"query", "area", "state", "keyword"}`) |
 | `/api/recherches/{id}` | GET, PUT, DELETE | Détail / modification / suppression (propriétaire) |
 | `/api/recherches/{id}/notifications` | PATCH | `{"notifications": false}` |
+| `/api/personnes/{id}/lots` | GET, POST | Lots de la personne (`{"name"}`, elle seule) |
+| `/api/lots/{id}` | GET, DELETE | Détail / suppression d'un lot (propriétaire) |
+| `/api/lots/{lotId}/annonces/{annonceId}` | POST, DELETE | Ajout / retrait d'une annonce (même propriétaire, sinon 400) |
 
 À la création d'une annonce, les recherches sauvegardées correspondantes (notifications actives, hors propriétaire) sont notifiées ; la notification est simulée dans les logs.
 
