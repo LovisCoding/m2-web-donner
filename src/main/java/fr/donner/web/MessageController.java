@@ -79,6 +79,15 @@ public class MessageController {
         return "redirect:/messages/" + personId;
     }
 
+    /** HTML representation of /personnes/{id}/messages: the inbox. */
+    @GetMapping({"/personnes/{id:[0-9]+}/messages", "/personnes/{id:[0-9]+}/messages/"})
+    public String personMessages(@PathVariable Long id, Principal principal) {
+        if (!current(principal).getId().equals(id)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        return "redirect:/messages";
+    }
+
     private Person current(Principal principal) {
         return people.findByEmailIgnoreCase(principal.getName())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));

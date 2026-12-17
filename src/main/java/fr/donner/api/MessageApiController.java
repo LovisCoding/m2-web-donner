@@ -50,7 +50,7 @@ public class MessageApiController {
                 linkTo(methodOn(PersonApiController.class).one(message.getSender().getId())).withRel("sender"),
                 linkTo(methodOn(PersonApiController.class).one(message.getRecipient().getId())).withRel("recipient"));
         if (message.getListing() != null) {
-            model.add(linkTo(methodOn(ListingApiController.class).one(message.getListing().getId()))
+            model.add(linkTo(methodOn(ListingApiController.class).one(message.getListing().getId(), null))
                     .withRel("annonce"));
         }
         return model;

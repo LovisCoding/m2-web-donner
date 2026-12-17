@@ -62,6 +62,17 @@ public class SpaceController {
         return "espace";
     }
 
+    /** HTML representation of a person's favorites, searches and lots: they are shown in the personal space. */
+    @GetMapping({"/personnes/{id:[0-9]+}/favoris", "/personnes/{id:[0-9]+}/favoris/",
+            "/personnes/{id:[0-9]+}/recherches", "/personnes/{id:[0-9]+}/recherches/",
+            "/personnes/{id:[0-9]+}/lots", "/personnes/{id:[0-9]+}/lots/"})
+    public String personSpace(@PathVariable Long id, Principal principal) {
+        if (!current(principal).getId().equals(id)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        return "redirect:/mon-espace";
+    }
+
     @PostMapping({"/recherches", "/recherches/"})
     public String saveSearch(@RequestParam(required = false) String q,
                              @RequestParam(required = false) String zone,

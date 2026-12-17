@@ -61,6 +61,12 @@ Authentification HTTP Basic (e-mail + mot de passe). Sans identifiants : 401, su
 | `/api/messages` | POST | Envoi (`{"recipientId", "listingId", "content"}`, `listingId` facultatif) |
 | `/api/messages/{id}` | GET | Détail (expéditeur ou destinataire) |
 
+## Négociation de contenu et cache
+
+`/annonces`, `/annonces/{id}` et `/personnes/{id}/{favoris|recherches|lots|messages}` renvoient du HTML, ou du JSON/HAL si le header `Accept` demande `application/hal+json` ou `application/json`.
+
+Toutes les réponses GET ont un `ETag` : un `If-None-Match` identique renvoie `304 Not Modified`. Les annonces sont envoyées avec `Cache-Control: max-age=30, public` et `Vary: Accept` (`private` pour une page HTML d'une personne connectée, qui contient ses boutons).
+
 Supprimer une annonce garde les messages qui étaient liés.
 
 À la création d'une annonce, les recherches sauvegardées correspondantes (notifications actives, hors propriétaire) sont notifiées ; la notification est simulée dans les logs.

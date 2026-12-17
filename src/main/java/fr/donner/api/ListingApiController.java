@@ -10,7 +10,9 @@ import fr.donner.repo.ListingRepository;
 import fr.donner.repo.PersonRepository;
 import fr.donner.service.NotificationService;
 import fr.donner.web.ListingForm;
+import fr.donner.web.HttpCache;
 import fr.donner.web.ListingPages;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.security.Principal;
 import org.springframework.data.domain.Page;
@@ -48,7 +50,7 @@ public class ListingApiController {
 
     static EntityModel<Listing> toModel(Listing listing) {
         return EntityModel.of(listing,
-                linkTo(methodOn(ListingApiController.class).one(listing.getId())).withSelfRel(),
+                linkTo(methodOn(ListingApiController.class).one(listing.getId(), null)).withSelfRel(),
                 linkTo(methodOn(PersonApiController.class).one(listing.getOwner().getId())).withRel("owner"),
                 linkTo(ListingApiController.class).withRel("annonces"));
     }
@@ -60,9 +62,11 @@ public class ListingApiController {
                                                 @RequestParam(required = false) String motCle,
                                                 @RequestParam(defaultValue = "0") int page,
                                                 @RequestParam(defaultValue = "10") int size,
-                                                @RequestParam(defaultValue = "date") String sort) {
+                                                @RequestParam(defaultValue = "date") String sort,
+                                                HttpServletResponse response) {
         Page<Listing> results = listings.search(blankToNull(q), blankToNull(zone), etat, blankToNull(motCle),
                 ListingPages.of(page, size, sort));
+        HttpCache.listings(response, false);
         PagedModel<EntityModel<Listing>> model = PagedModel.of(
                 results.map(ListingApiController::toModel).getContent(),
                 new PagedModel.PageMetadata(results.getSize(), results.getNumber(),
@@ -80,7 +84,8 @@ public class ListingApiController {
     }
 
     @GetMapping("/{id}")
-    public EntityModel<Listing> one(@PathVariable Long id) {
+    public EntityModel<Listing> one(@PathVariable Long id, HttpServletResponse response) {
+        HttpCache.listings(response, false);
         return toModel(find(id));
     }
 
@@ -110,7 +115,7 @@ public class ListingApiController {
 
     private static Link pageLink(String q, String zone, ItemState etat, String motCle, int page, int size,
                                  String sort) {
-        return linkTo(methodOn(ListingApiController.class).all(q, zone, etat, motCle, page, size, sort))
+        return linkTo(methodOn(ListingApiController.class).all(q, zone, etat, motCle, page, size, sort, null))
                 .withSelfRel();
     }
 

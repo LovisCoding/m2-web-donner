@@ -9,6 +9,7 @@ import fr.donner.repo.FavoriteRepository;
 import fr.donner.repo.ListingRepository;
 import fr.donner.repo.PersonRepository;
 import fr.donner.service.NotificationService;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.security.Principal;
 import java.time.ZoneId;
@@ -57,9 +58,10 @@ public class ListingController {
                         @RequestParam(defaultValue = "0") int page,
                         @RequestParam(defaultValue = "10") int size,
                         @RequestParam(defaultValue = "date") String sort,
-                        Model model) {
+                        Principal principal, HttpServletResponse response, Model model) {
         Page<Listing> results = listings.search(blankToNull(q), blankToNull(zone), etat, blankToNull(motCle),
                 ListingPages.of(page, size, sort));
+        HttpCache.listings(response, principal != null);
         model.addAttribute("annonces", results.getContent());
         model.addAttribute("page", results);
         model.addAttribute("sort", sort);
@@ -72,8 +74,9 @@ public class ListingController {
     }
 
     @GetMapping({"/annonces/{id:[0-9]+}", "/annonces/{id:[0-9]+}/"})
-    public String detail(@PathVariable Long id, Principal principal, Model model) {
+    public String detail(@PathVariable Long id, Principal principal, HttpServletResponse response, Model model) {
         Listing listing = find(id);
+        HttpCache.listings(response, principal != null);
         model.addAttribute("annonce", listing);
         model.addAttribute("datePublication", DATE_FORMAT.format(listing.getPublishedAt()));
         model.addAttribute("proprietaire", principal != null && listing.isOwnedBy(principal.getName()));
