@@ -20,6 +20,13 @@
                 - <span th:text="${a.area}">Lyon</span>
             </li>
         </ul>
+        <p th:if="${pageAnnonces.totalPages > 1}">
+            <a th:if="${pageAnnonces.hasPrevious()}"
+               th:href="@{/mon-espace(pageAnnonces=${pageAnnonces.number - 1},pageFavoris=${pageFavoris.number})}">Précédent</a>
+            Page <span th:text="${pageAnnonces.number + 1}">1</span> / <span th:text="${pageAnnonces.totalPages}">1</span>
+            <a th:if="${pageAnnonces.hasNext()}"
+               th:href="@{/mon-espace(pageAnnonces=${pageAnnonces.number + 1},pageFavoris=${pageFavoris.number})}">Suivant</a>
+        </p>
 
         <h2>Mes favoris</h2>
         <p th:if="${mesFavoris.isEmpty()}">Aucun favori.</p>
@@ -33,6 +40,13 @@
                 </form>
             </li>
         </ul>
+        <p th:if="${pageFavoris.totalPages > 1}">
+            <a th:if="${pageFavoris.hasPrevious()}"
+               th:href="@{/mon-espace(pageAnnonces=${pageAnnonces.number},pageFavoris=${pageFavoris.number - 1})}">Précédent</a>
+            Page <span th:text="${pageFavoris.number + 1}">1</span> / <span th:text="${pageFavoris.totalPages}">1</span>
+            <a th:if="${pageFavoris.hasNext()}"
+               th:href="@{/mon-espace(pageAnnonces=${pageAnnonces.number},pageFavoris=${pageFavoris.number + 1})}">Suivant</a>
+        </p>
 
         <h2>Mes recherches</h2>
         <p th:if="${mesRecherches.isEmpty()}">Aucune recherche sauvegardée.</p>
@@ -70,10 +84,10 @@
                     </form>
                 </li>
             </ul>
-            <form th:if="${!mesAnnonces.isEmpty()}" th:action="@{/lots/{id}/annonces(id=${lot.id})}" method="post">
+            <form th:if="${!toutesMesAnnonces.isEmpty()}" th:action="@{/lots/{id}/annonces(id=${lot.id})}" method="post">
                 <label>Ajouter une annonce :
                     <select name="annonceId">
-                        <option th:each="a : ${mesAnnonces}" th:value="${a.id}" th:text="${a.title}">Titre</option>
+                        <option th:each="a : ${toutesMesAnnonces}" th:value="${a.id}" th:text="${a.title}">Titre</option>
                     </select>
                 </label>
                 <button type="submit">Ajouter</button>

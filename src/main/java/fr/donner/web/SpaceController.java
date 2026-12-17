@@ -2,6 +2,7 @@ package fr.donner.web;
 
 import fr.donner.domain.Favorite;
 import fr.donner.domain.ItemState;
+import fr.donner.domain.Listing;
 import fr.donner.domain.Person;
 import fr.donner.domain.SavedSearch;
 import fr.donner.repo.FavoriteRepository;
@@ -10,6 +11,8 @@ import fr.donner.repo.ListingRepository;
 import fr.donner.repo.PersonRepository;
 import fr.donner.repo.SavedSearchRepository;
 import java.security.Principal;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -21,6 +24,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Controller
 public class SpaceController {
+
+    private static final int PAGE_SIZE = 10;
 
     private final PersonRepository people;
     private final ListingRepository listings;
@@ -38,11 +43,20 @@ public class SpaceController {
     }
 
     @GetMapping({"/mon-espace", "/mon-espace/"})
-    public String space(Principal principal, Model model) {
+    public String space(@RequestParam(defaultValue = "0") int pageAnnonces,
+                        @RequestParam(defaultValue = "0") int pageFavoris,
+                        Principal principal, Model model) {
         Long id = current(principal).getId();
-        model.addAttribute("mesAnnonces", listings.findByOwnerIdOrderByPublishedAtDesc(id));
-        model.addAttribute("mesFavoris",
-                favorites.findByPersonIdOrderByIdDesc(id).stream().map(Favorite::getListing).toList());
+        Page<Listing> mesAnnonces = listings.findByOwnerIdOrderByPublishedAtDesc(id,
+                PageRequest.of(Math.max(pageAnnonces, 0), PAGE_SIZE));
+        Page<Listing> mesFavoris = favorites.findByPersonIdOrderByIdDesc(id,
+                PageRequest.of(Math.max(pageFavoris, 0), PAGE_SIZE)).map(Favorite::getListing);
+        model.addAttribute("mesAnnonces", mesAnnonces.getContent());
+        model.addAttribute("pageAnnonces", mesAnnonces);
+        model.addAttribute("mesFavoris", mesFavoris.getContent());
+        model.addAttribute("pageFavoris", mesFavoris);
+        // every listing, not only the current page, can be added to a lot
+        model.addAttribute("toutesMesAnnonces", listings.findByOwnerIdOrderByPublishedAtDesc(id));
         model.addAttribute("mesRecherches", searches.findByPersonIdOrderByIdDesc(id));
         model.addAttribute("mesLots", lots.findByOwnerIdOrderByIdDesc(id));
         return "espace";

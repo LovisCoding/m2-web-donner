@@ -16,7 +16,7 @@ Base H2 embarquée en développement (`./data/donner`), console sur `/h2-console
 
 | URL | Méthodes | Description |
 |---|---|---|
-| `/annonces` | GET | Liste des annonces, filtres `q`, `zone`, `etat`, `motCle` |
+| `/annonces` | GET | Liste des annonces, filtres `q`, `zone`, `etat`, `motCle`, pagination `page`, `size`, tri `sort` (`date`, `titre`, `zone`) |
 | `/annonces/{id}` | GET | Détail d'une annonce |
 | `/annonces/nouvelle` | GET | Formulaire de dépôt (connecté) |
 | `/annonces` | POST | Création d'une annonce (connecté) |
@@ -33,7 +33,7 @@ Base H2 embarquée en développement (`./data/donner`), console sur `/h2-console
 | `/lots/{id}/supprimer` | POST | Suppression d'un lot (propriétaire) |
 | `/lots/{id}/annonces` | POST | Ajout d'une de ses annonces au lot (`annonceId`, propriétaire) |
 | `/lots/{id}/annonces/{annonceId}/supprimer` | POST | Retrait d'une annonce du lot (propriétaire) |
-| `/mon-espace` | GET | Mes annonces, favoris, recherches et lots (connecté) |
+| `/mon-espace` | GET | Mes annonces et favoris (paginés : `pageAnnonces`, `pageFavoris`), recherches et lots (connecté) |
 | `/messages` | GET | Boîte de réception, une ligne par conversation (connecté) |
 | `/messages/{personId}` | GET, POST | Fil de conversation / réponse (`contenu`, connecté) |
 | `/inscription` | GET, POST | Création de compte |
@@ -45,7 +45,7 @@ Authentification HTTP Basic (e-mail + mot de passe). Sans identifiants : 401, su
 
 | URL | Méthodes | Description |
 |---|---|---|
-| `/api/annonces` | GET, POST | Liste (filtres `q`, `zone`, `etat`, `motCle`, public) / création |
+| `/api/annonces` | GET, POST | Liste paginée (mêmes paramètres que `/annonces`, liens `prev`/`next`, public) / création |
 | `/api/annonces/{id}` | GET, PUT, DELETE | Détail (public) / modification et suppression (propriétaire) |
 | `/api/personnes` | GET, POST | Liste / inscription (`{"name", "email", "password"}`, public) |
 | `/api/personnes/{id}` | GET | Détail d'une personne |

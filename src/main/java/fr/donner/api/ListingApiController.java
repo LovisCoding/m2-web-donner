@@ -10,11 +10,14 @@ import fr.donner.repo.ListingRepository;
 import fr.donner.repo.PersonRepository;
 import fr.donner.service.NotificationService;
 import fr.donner.web.ListingForm;
+import fr.donner.web.ListingPages;
 import jakarta.validation.Valid;
 import java.security.Principal;
-import org.springframework.data.domain.Sort;
-import org.springframework.hateoas.CollectionModel;
+import org.springframework.data.domain.Page;
 import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.IanaLinkRelations;
+import org.springframework.hateoas.Link;
+import org.springframework.hateoas.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -51,14 +54,29 @@ public class ListingApiController {
     }
 
     @GetMapping
-    public CollectionModel<EntityModel<Listing>> all(@RequestParam(required = false) String q,
-                                                     @RequestParam(required = false) String zone,
-                                                     @RequestParam(required = false) ItemState etat,
-                                                     @RequestParam(required = false) String motCle) {
-        var results = listings.search(blankToNull(q), blankToNull(zone), etat, blankToNull(motCle),
-                Sort.by(Sort.Direction.DESC, "publishedAt"));
-        return CollectionModel.of(results.stream().map(ListingApiController::toModel).toList(),
-                linkTo(ListingApiController.class).withSelfRel());
+    public PagedModel<EntityModel<Listing>> all(@RequestParam(required = false) String q,
+                                                @RequestParam(required = false) String zone,
+                                                @RequestParam(required = false) ItemState etat,
+                                                @RequestParam(required = false) String motCle,
+                                                @RequestParam(defaultValue = "0") int page,
+                                                @RequestParam(defaultValue = "10") int size,
+                                                @RequestParam(defaultValue = "date") String sort) {
+        Page<Listing> results = listings.search(blankToNull(q), blankToNull(zone), etat, blankToNull(motCle),
+                ListingPages.of(page, size, sort));
+        PagedModel<EntityModel<Listing>> model = PagedModel.of(
+                results.map(ListingApiController::toModel).getContent(),
+                new PagedModel.PageMetadata(results.getSize(), results.getNumber(),
+                        results.getTotalElements(), results.getTotalPages()),
+                pageLink(q, zone, etat, motCle, results.getNumber(), results.getSize(), sort).withSelfRel());
+        if (results.hasPrevious()) {
+            model.add(pageLink(q, zone, etat, motCle, results.getNumber() - 1, results.getSize(), sort)
+                    .withRel(IanaLinkRelations.PREV));
+        }
+        if (results.hasNext()) {
+            model.add(pageLink(q, zone, etat, motCle, results.getNumber() + 1, results.getSize(), sort)
+                    .withRel(IanaLinkRelations.NEXT));
+        }
+        return model;
     }
 
     @GetMapping("/{id}")
@@ -88,6 +106,12 @@ public class ListingApiController {
     public ResponseEntity<Void> delete(@PathVariable Long id, Principal principal) {
         listings.delete(findOwned(id, principal));
         return ResponseEntity.noContent().build();
+    }
+
+    private static Link pageLink(String q, String zone, ItemState etat, String motCle, int page, int size,
+                                 String sort) {
+        return linkTo(methodOn(ListingApiController.class).all(q, zone, etat, motCle, page, size, sort))
+                .withSelfRel();
     }
 
     private Listing find(Long id) {

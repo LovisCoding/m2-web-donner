@@ -24,6 +24,13 @@
                     </option>
                 </select>
             </label>
+            <label>Trier par :
+                <select name="sort">
+                    <option value="date" th:selected="${sort == 'date'}">Plus récentes</option>
+                    <option value="titre" th:selected="${sort == 'titre'}">Titre</option>
+                    <option value="zone" th:selected="${sort == 'zone'}">Ville</option>
+                </select>
+            </label>
             <button type="submit">Rechercher</button>
             <a href="/annonces">Réinitialiser</a>
         </form>
@@ -36,7 +43,7 @@
             <button type="submit">Sauvegarder cette recherche</button>
         </form>
 
-        <p th:text="${annonces.size()} + ' annonce(s)'">0 annonce(s)</p>
+        <p th:text="${page.totalElements} + ' annonce(s)'">0 annonce(s)</p>
 
         <div class="card" th:each="a : ${annonces}">
             <h3><a th:href="@{/annonces/{id}(id=${a.id})}" th:text="${a.title}">Titre</a></h3>
@@ -51,6 +58,14 @@
         </div>
 
         <p th:if="${annonces.isEmpty()}">Aucune annonce trouvée.</p>
+
+        <p th:if="${page.totalPages > 1}">
+            <a th:if="${page.hasPrevious()}"
+               th:href="@{/annonces(q=${q},zone=${zone},etat=${etat},motCle=${motCle},sort=${sort},size=${page.size},page=${page.number - 1})}">Précédent</a>
+            Page <span th:text="${page.number + 1}">1</span> / <span th:text="${page.totalPages}">1</span>
+            <a th:if="${page.hasNext()}"
+               th:href="@{/annonces(q=${q},zone=${zone},etat=${etat},motCle=${motCle},sort=${sort},size=${page.size},page=${page.number + 1})}">Suivant</a>
+        </p>
     </main>
 
     <footer th:replace="~{fragments :: footer}"></footer>

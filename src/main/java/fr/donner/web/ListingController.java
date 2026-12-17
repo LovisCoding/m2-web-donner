@@ -13,7 +13,7 @@ import jakarta.validation.Valid;
 import java.security.Principal;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -54,10 +54,15 @@ public class ListingController {
                         @RequestParam(required = false) String zone,
                         @RequestParam(required = false) ItemState etat,
                         @RequestParam(required = false) String motCle,
+                        @RequestParam(defaultValue = "0") int page,
+                        @RequestParam(defaultValue = "10") int size,
+                        @RequestParam(defaultValue = "date") String sort,
                         Model model) {
-        var results = listings.search(blankToNull(q), blankToNull(zone), etat, blankToNull(motCle),
-                Sort.by(Sort.Direction.DESC, "publishedAt"));
-        model.addAttribute("annonces", results);
+        Page<Listing> results = listings.search(blankToNull(q), blankToNull(zone), etat, blankToNull(motCle),
+                ListingPages.of(page, size, sort));
+        model.addAttribute("annonces", results.getContent());
+        model.addAttribute("page", results);
+        model.addAttribute("sort", sort);
         model.addAttribute("q", q);
         model.addAttribute("zone", zone);
         model.addAttribute("etat", etat);

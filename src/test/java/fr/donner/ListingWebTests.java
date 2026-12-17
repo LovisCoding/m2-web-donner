@@ -23,6 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest
@@ -82,7 +83,7 @@ class ListingWebTests {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrlPattern("/annonces/*"));
 
-        var created = listings.search("cuisine", null, null, "livre", null);
+        var created = listings.search("cuisine", null, null, "livre", Pageable.unpaged()).getContent();
         assertThat(created).hasSize(1);
         assertThat(created.get(0).getOwner().getEmail()).isEqualTo("camille@example.fr");
     }
