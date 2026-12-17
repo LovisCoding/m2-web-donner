@@ -51,6 +51,37 @@
                 </form>
             </li>
         </ul>
+
+        <h2>Mes lots</h2>
+        <form th:action="@{/lots}" method="post">
+            <label>Nom du lot : <input name="nom" required></label>
+            <button type="submit">Créer le lot</button>
+        </form>
+        <p th:if="${mesLots.isEmpty()}">Aucun lot.</p>
+        <div class="card" th:each="lot : ${mesLots}">
+            <h3 th:text="${lot.name}">Lot</h3>
+            <p th:if="${lot.listings.isEmpty()}">Lot vide.</p>
+            <ul>
+                <li th:each="a : ${lot.listings}">
+                    <a th:href="@{/annonces/{id}(id=${a.id})}" th:text="${a.title}">Titre</a>
+                    <form class="inline" th:action="@{/lots/{id}/annonces/{annonceId}/supprimer(id=${lot.id},annonceId=${a.id})}"
+                          method="post">
+                        <button type="submit">Retirer</button>
+                    </form>
+                </li>
+            </ul>
+            <form th:if="${!mesAnnonces.isEmpty()}" th:action="@{/lots/{id}/annonces(id=${lot.id})}" method="post">
+                <label>Ajouter une annonce :
+                    <select name="annonceId">
+                        <option th:each="a : ${mesAnnonces}" th:value="${a.id}" th:text="${a.title}">Titre</option>
+                    </select>
+                </label>
+                <button type="submit">Ajouter</button>
+            </form>
+            <form th:action="@{/lots/{id}/supprimer(id=${lot.id})}" method="post">
+                <button type="submit">Supprimer le lot</button>
+            </form>
+        </div>
     </main>
 
     <footer th:replace="~{fragments :: footer}"></footer>

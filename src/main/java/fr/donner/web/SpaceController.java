@@ -5,6 +5,7 @@ import fr.donner.domain.ItemState;
 import fr.donner.domain.Person;
 import fr.donner.domain.SavedSearch;
 import fr.donner.repo.FavoriteRepository;
+import fr.donner.repo.ItemLotRepository;
 import fr.donner.repo.ListingRepository;
 import fr.donner.repo.PersonRepository;
 import fr.donner.repo.SavedSearchRepository;
@@ -25,13 +26,15 @@ public class SpaceController {
     private final ListingRepository listings;
     private final FavoriteRepository favorites;
     private final SavedSearchRepository searches;
+    private final ItemLotRepository lots;
 
-    public SpaceController(PersonRepository people, ListingRepository listings,
-                           FavoriteRepository favorites, SavedSearchRepository searches) {
+    public SpaceController(PersonRepository people, ListingRepository listings, FavoriteRepository favorites,
+                           SavedSearchRepository searches, ItemLotRepository lots) {
         this.people = people;
         this.listings = listings;
         this.favorites = favorites;
         this.searches = searches;
+        this.lots = lots;
     }
 
     @GetMapping({"/mon-espace", "/mon-espace/"})
@@ -41,6 +44,7 @@ public class SpaceController {
         model.addAttribute("mesFavoris",
                 favorites.findByPersonIdOrderByIdDesc(id).stream().map(Favorite::getListing).toList());
         model.addAttribute("mesRecherches", searches.findByPersonIdOrderByIdDesc(id));
+        model.addAttribute("mesLots", lots.findByOwnerIdOrderByIdDesc(id));
         return "espace";
     }
 
