@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="header">
+    <nav>
+        <a href="/annonces">Annonces</a>
+        <a href="/annonces/nouvelle">Déposer une annonce</a>
+    </nav>
+    <hr>
+</header>
+
+<th:block th:fragment="stateText(state)" th:switch="${state != null ? state.name() : ''}">
+    <th:block th:case="'NEUF'">Neuf</th:block>
+    <th:block th:case="'TRES_BON'">Très bon état</th:block>
+    <th:block th:case="'BON'">Bon état</th:block>
+    <th:block th:case="'A_REPARER'">À réparer</th:block>
+    <th:block th:case="*" th:text="${state}">BON</th:block>
+</th:block>
+
+<th:block th:fragment="deliveryText(mode)" th:switch="${mode != null ? mode.name() : ''}">
+    <th:block th:case="'MAIN_PROPRE'">Main propre</th:block>
+    <th:block th:case="'ENVOI'">Envoi possible</th:block>
+    <th:block th:case="'LES_DEUX'">Main propre ou envoi</th:block>
+    <th:block th:case="*" th:text="${mode}">MAIN_PROPRE</th:block>
+</th:block>
+
+<footer th:fragment="footer">
+    <hr>
+    <p>Donner</p>
+</footer>
+</body>
+</html>

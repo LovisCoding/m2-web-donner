@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Annonces - Donner</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header th:replace="~{fragments :: header}"></header>
+
+    <main>
+        <h1>Annonces</h1>
+
+        <form action="/annonces" method="get">
+            <label>Recherche : <input name="q" th:value="${q}"></label>
+            <label>Ville : <input name="zone" th:value="${zone}"></label>
+            <label>Mot-clé : <input name="motCle" th:value="${motCle}"></label>
+            <label>État :
+                <select name="etat">
+                    <option value="">Tous</option>
+                    <option th:each="e : ${etats}" th:value="${e}" th:selected="${etat == e}">
+                        <th:block th:replace="~{fragments :: stateText(${e})}"></th:block>
+                    </option>
+                </select>
+            </label>
+            <button type="submit">Rechercher</button>
+            <a href="/annonces">Réinitialiser</a>
+        </form>
+
+        <p th:text="${annonces.size()} + ' annonce(s)'">0 annonce(s)</p>
+
+        <div class="card" th:each="a : ${annonces}">
+            <h3><a th:href="@{/annonces/{id}(id=${a.id})}" th:text="${a.title}">Titre</a></h3>
+            <p th:text="${a.description}">Description</p>
+            <p>
+                Ville : <span th:text="${a.area}">Lyon</span><br>
+                État : <th:block th:replace="~{fragments :: stateText(${a.state})}"></th:block><br>
+                Remise : <th:block th:replace="~{fragments :: deliveryText(${a.deliveryMode})}"></th:block><br>
+                Donné par : <span th:text="${a.owner.name}">Donateur</span>
+            </p>
+            <p th:if="${!a.keywords.isEmpty()}" th:text="'Mots-clés : ' + ${#strings.setJoin(a.keywords, ', ')}">Mots-clés</p>
+        </div>
+
+        <p th:if="${annonces.isEmpty()}">Aucune annonce trouvée.</p>
+    </main>
+
+    <footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

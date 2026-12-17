@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${annonce.title} + ' - Donner'">Annonce - Donner</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header th:replace="~{fragments :: header}"></header>
+
+    <main>
+        <a href="/annonces">Retour aux annonces</a>
+
+        <h1 th:text="${annonce.title}">Objet</h1>
+        <p th:text="${#strings.isEmpty(annonce.description) ? 'Pas de description.' : annonce.description}">Description</p>
+        <ul>
+            <li>Publiée le : <span th:text="${datePublication}">18/11/2026</span></li>
+            <li>Ville : <span th:text="${annonce.area}">Lyon</span></li>
+            <li>État : <th:block th:replace="~{fragments :: stateText(${annonce.state})}"></th:block></li>
+            <li>Remise : <th:block th:replace="~{fragments :: deliveryText(${annonce.deliveryMode})}"></th:block></li>
+            <li>Donné par : <span th:text="${annonce.owner.name}">Donateur</span></li>
+            <li th:if="${!annonce.keywords.isEmpty()}" th:text="'Mots-clés : ' + ${#strings.setJoin(annonce.keywords, ', ')}">Mots-clés</li>
+        </ul>
+    </main>
+
+    <footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
