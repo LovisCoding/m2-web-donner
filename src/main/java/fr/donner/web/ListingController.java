@@ -7,6 +7,7 @@ import fr.donner.domain.Person;
 import fr.donner.repo.ListingRepository;
 import fr.donner.repo.PersonRepository;
 import jakarta.validation.Valid;
+import java.security.Principal;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import org.springframework.data.domain.Sort;
@@ -58,38 +59,73 @@ public class ListingController {
     }
 
     @GetMapping({"/annonces/{id:[0-9]+}", "/annonces/{id:[0-9]+}/"})
-    public String detail(@PathVariable Long id, Model model) {
-        Listing listing = listings.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    public String detail(@PathVariable Long id, Principal principal, Model model) {
+        Listing listing = find(id);
         model.addAttribute("annonce", listing);
         model.addAttribute("datePublication", DATE_FORMAT.format(listing.getPublishedAt()));
+        model.addAttribute("proprietaire", principal != null && listing.isOwnedBy(principal.getName()));
         return "detail";
     }
 
     @GetMapping({"/annonces/nouvelle", "/annonces/nouvelle/"})
     public String form(Model model) {
-        model.addAttribute("annonce", new ListingForm());
-        addFormOptions(model);
-        return "formulaire";
+        return showForm(model, new ListingForm(), "/annonces");
     }
 
-    @PostMapping("/annonces")
+    @PostMapping({"/annonces", "/annonces/"})
     public String create(@Valid @ModelAttribute("annonce") ListingForm form,
-                         BindingResult errors, Model model) {
+                         BindingResult errors, Principal principal, Model model) {
         if (errors.hasErrors()) {
-            addFormOptions(model);
-            return "formulaire";
+            return showForm(model, form, "/annonces");
         }
-        Person owner = people.findByEmailIgnoreCase(form.getOwnerEmail().trim())
-                .orElseGet(() -> people.save(new Person(form.getOwnerName().trim(), form.getOwnerEmail().trim())));
-        Listing listing = listings.save(new Listing(form.getTitle(), form.getDescription(), form.getState(),
-                form.getArea(), form.getDeliveryMode(), owner, form.keywordSet()));
+        Person owner = people.findByEmailIgnoreCase(principal.getName())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+        Listing listing = listings.save(form.toListing(owner));
         return "redirect:/annonces/" + listing.getId();
     }
 
-    private void addFormOptions(Model model) {
+    @GetMapping({"/annonces/{id:[0-9]+}/modifier", "/annonces/{id:[0-9]+}/modifier/"})
+    public String editForm(@PathVariable Long id, Principal principal, Model model) {
+        Listing listing = findOwned(id, principal);
+        return showForm(model, ListingForm.from(listing), "/annonces/" + id);
+    }
+
+    @PostMapping({"/annonces/{id:[0-9]+}", "/annonces/{id:[0-9]+}/"})
+    public String update(@PathVariable Long id, @Valid @ModelAttribute("annonce") ListingForm form,
+                         BindingResult errors, Principal principal, Model model) {
+        Listing listing = findOwned(id, principal);
+        if (errors.hasErrors()) {
+            return showForm(model, form, "/annonces/" + id);
+        }
+        form.applyTo(listing);
+        listings.save(listing);
+        return "redirect:/annonces/" + id;
+    }
+
+    @PostMapping({"/annonces/{id:[0-9]+}/supprimer", "/annonces/{id:[0-9]+}/supprimer/"})
+    public String delete(@PathVariable Long id, Principal principal) {
+        listings.delete(findOwned(id, principal));
+        return "redirect:/annonces";
+    }
+
+    private Listing find(Long id) {
+        return listings.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    private Listing findOwned(Long id, Principal principal) {
+        Listing listing = find(id);
+        if (!listing.isOwnedBy(principal.getName())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        return listing;
+    }
+
+    private String showForm(Model model, ListingForm form, String action) {
+        model.addAttribute("annonce", form);
+        model.addAttribute("action", action);
         model.addAttribute("etats", ItemState.values());
         model.addAttribute("modes", DeliveryMode.values());
+        return "formulaire";
     }
 
     private static String blankToNull(String value) {

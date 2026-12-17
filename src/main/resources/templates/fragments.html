@@ -1,10 +1,18 @@
 <!doctype html>
-<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <body>
 <header th:fragment="header">
     <nav>
         <a href="/annonces">Annonces</a>
         <a href="/annonces/nouvelle">Déposer une annonce</a>
+        <th:block sec:authorize="isAnonymous()">
+            <a href="/login">Connexion</a>
+            <a href="/inscription">Inscription</a>
+        </th:block>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="inline">
+            <span sec:authentication="name">moi@example.fr</span>
+            <button type="submit">Déconnexion</button>
+        </form>
     </nav>
     <hr>
 </header>

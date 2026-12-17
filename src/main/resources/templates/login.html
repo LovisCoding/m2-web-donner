@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connexion - Donner</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header th:replace="~{fragments :: header}"></header>
+
+    <main>
+        <h1>Connexion</h1>
+
+        <p th:if="${param.inscrit}">Compte créé, vous pouvez vous connecter.</p>
+        <p class="erreur" th:if="${param.error}">E-mail ou mot de passe incorrect.</p>
+
+        <form th:action="@{/login}" method="post">
+            <label>E-mail : <input type="email" name="username" required autofocus></label>
+            <label>Mot de passe : <input type="password" name="password" required></label>
+            <button type="submit">Se connecter</button>
+        </form>
+        <p><a href="/inscription">Créer un compte</a></p>
+    </main>
+
+    <footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

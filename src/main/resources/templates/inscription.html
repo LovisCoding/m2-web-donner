@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inscription - Donner</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header th:replace="~{fragments :: header}"></header>
+
+    <main>
+        <h1>Inscription</h1>
+
+        <form th:action="@{/inscription}" method="post" th:object="${compte}">
+            <label>Nom : <input required th:field="*{name}"></label>
+            <label>E-mail : <input type="email" required th:field="*{email}"></label>
+            <p class="erreur" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Erreur</p>
+            <label>Mot de passe (8 caractères min.) : <input type="password" required minlength="8" th:field="*{password}"></label>
+            <p class="erreur" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Erreur</p>
+            <button type="submit">Créer mon compte</button>
+        </form>
+    </main>
+
+    <footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

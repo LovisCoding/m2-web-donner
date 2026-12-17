@@ -22,6 +22,13 @@
             <li>Donné par : <span th:text="${annonce.owner.name}">Donateur</span></li>
             <li th:if="${!annonce.keywords.isEmpty()}" th:text="'Mots-clés : ' + ${#strings.setJoin(annonce.keywords, ', ')}">Mots-clés</li>
         </ul>
+
+        <div th:if="${proprietaire}">
+            <a th:href="@{/annonces/{id}/modifier(id=${annonce.id})}">Modifier</a>
+            <form th:action="@{/annonces/{id}/supprimer(id=${annonce.id})}" method="post">
+                <button type="submit">Supprimer</button>
+            </form>
+        </div>
     </main>
 
     <footer th:replace="~{fragments :: footer}"></footer>

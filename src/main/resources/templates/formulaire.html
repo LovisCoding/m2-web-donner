@@ -3,20 +3,18 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Déposer une annonce - Donner</title>
+    <title>Annonce - Donner</title>
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
     <header th:replace="~{fragments :: header}"></header>
 
     <main>
-        <h1>Déposer une annonce</h1>
+        <h1 th:text="${action == '/annonces'} ? 'Déposer une annonce' : 'Modifier l\'annonce'">Déposer une annonce</h1>
 
         <p class="erreur" th:if="${#fields.hasErrors('${annonce.*}')}">Merci de corriger les champs du formulaire.</p>
 
-        <form th:action="@{/annonces}" method="post" th:object="${annonce}">
-            <label>Votre nom : <input required th:field="*{ownerName}"></label>
-            <label>Votre e-mail : <input type="email" required th:field="*{ownerEmail}"></label>
+        <form th:action="@{${action}}" method="post" th:object="${annonce}">
             <label>Titre : <input required maxlength="180" th:field="*{title}"></label>
             <label>Description : <textarea rows="4" th:field="*{description}"></textarea></label>
             <label>État :
@@ -35,7 +33,7 @@
             </label>
             <label>Ville : <input required th:field="*{area}"></label>
             <label>Mots-clés (séparés par des virgules) : <input th:field="*{keywords}"></label>
-            <button type="submit">Publier</button>
+            <button type="submit">Enregistrer</button>
         </form>
     </main>
 

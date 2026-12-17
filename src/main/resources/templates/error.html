@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Erreur - Donner</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header th:replace="~{fragments :: header}"></header>
+
+    <main th:switch="${status}">
+        <h1 th:text="'Erreur ' + ${status}">Erreur</h1>
+        <p th:case="403">Vous n'avez pas le droit d'accéder à cette page.</p>
+        <p th:case="404">Cette page n'existe pas.</p>
+        <p th:case="*">Une erreur est survenue.</p>
+        <a href="/annonces">Retour aux annonces</a>
+    </main>
+
+    <footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

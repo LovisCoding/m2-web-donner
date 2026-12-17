@@ -3,6 +3,8 @@ package fr.donner;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -71,9 +73,7 @@ class ListingWebTests {
 
     @Test
     void createsListingFromForm() throws Exception {
-        mvc.perform(post("/annonces")
-                        .param("ownerName", "Yanis")
-                        .param("ownerEmail", "yanis@example.fr")
+        mvc.perform(post("/annonces").with(user("camille@example.fr")).with(csrf())
                         .param("title", "Livres de cuisine")
                         .param("state", "TRES_BON")
                         .param("deliveryMode", "LES_DEUX")
@@ -82,13 +82,14 @@ class ListingWebTests {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrlPattern("/annonces/*"));
 
-        assertThat(people.findByEmailIgnoreCase("yanis@example.fr")).isPresent();
-        assertThat(listings.search("cuisine", null, null, "livre", null)).hasSize(1);
+        var created = listings.search("cuisine", null, null, "livre", null);
+        assertThat(created).hasSize(1);
+        assertThat(created.get(0).getOwner().getEmail()).isEqualTo("camille@example.fr");
     }
 
     @Test
     void rejectsInvalidForm() throws Exception {
-        mvc.perform(post("/annonces").param("title", ""))
+        mvc.perform(post("/annonces").with(user("camille@example.fr")).with(csrf()).param("title", ""))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Merci de corriger")));
     }

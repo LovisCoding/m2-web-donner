@@ -60,6 +60,21 @@ public class Listing {
         }
     }
 
+    public void update(String title, String description, ItemState state, String area,
+                       DeliveryMode deliveryMode, Set<String> keywords) {
+        this.title = title;
+        this.description = description;
+        this.state = state;
+        this.area = area;
+        this.deliveryMode = deliveryMode;
+        this.keywords.clear();
+        this.keywords.addAll(keywords);
+    }
+
+    public boolean isOwnedBy(String email) {
+        return email != null && owner.getEmail().equalsIgnoreCase(email);
+    }
+
     public Long getId() {
         return id;
     }

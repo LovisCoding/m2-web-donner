@@ -2,7 +2,8 @@ package fr.donner.web;
 
 import fr.donner.domain.DeliveryMode;
 import fr.donner.domain.ItemState;
-import jakarta.validation.constraints.Email;
+import fr.donner.domain.Listing;
+import fr.donner.domain.Person;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.util.Arrays;
@@ -23,11 +24,24 @@ public class ListingForm {
     private DeliveryMode deliveryMode = DeliveryMode.MAIN_PROPRE;
     private String keywords;
 
-    @NotBlank
-    private String ownerName;
-    @NotBlank
-    @Email
-    private String ownerEmail;
+    public static ListingForm from(Listing listing) {
+        ListingForm form = new ListingForm();
+        form.title = listing.getTitle();
+        form.description = listing.getDescription();
+        form.state = listing.getState();
+        form.area = listing.getArea();
+        form.deliveryMode = listing.getDeliveryMode();
+        form.keywords = String.join(", ", listing.getKeywords());
+        return form;
+    }
+
+    public Listing toListing(Person owner) {
+        return new Listing(title, description, state, area, deliveryMode, owner, keywordSet());
+    }
+
+    public void applyTo(Listing listing) {
+        listing.update(title, description, state, area, deliveryMode, keywordSet());
+    }
 
     public Set<String> keywordSet() {
         if (keywords == null) {
@@ -51,8 +65,4 @@ public class ListingForm {
     public void setDeliveryMode(DeliveryMode deliveryMode) { this.deliveryMode = deliveryMode; }
     public String getKeywords() { return keywords; }
     public void setKeywords(String keywords) { this.keywords = keywords; }
-    public String getOwnerName() { return ownerName; }
-    public void setOwnerName(String ownerName) { this.ownerName = ownerName; }
-    public String getOwnerEmail() { return ownerEmail; }
-    public void setOwnerEmail(String ownerEmail) { this.ownerEmail = ownerEmail; }
 }
