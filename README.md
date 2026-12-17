@@ -23,6 +23,12 @@ Base H2 embarquée en développement (`./data/donner`), console sur `/h2-console
 | `/annonces/{id}/modifier` | GET | Formulaire de modification (propriétaire) |
 | `/annonces/{id}` | POST | Modification (propriétaire) |
 | `/annonces/{id}/supprimer` | POST | Suppression (propriétaire) |
+| `/annonces/{id}/favoris` | POST | Ajout aux favoris (connecté) |
+| `/annonces/{id}/favoris/supprimer` | POST | Retrait des favoris (connecté) |
+| `/recherches` | POST | Sauvegarde de la recherche courante (connecté) |
+| `/recherches/{id}/notifications` | POST | Active/désactive les notifications (`actif`, propriétaire) |
+| `/recherches/{id}/supprimer` | POST | Suppression d'une recherche (propriétaire) |
+| `/mon-espace` | GET | Mes annonces, favoris et recherches (connecté) |
 | `/inscription` | GET, POST | Création de compte |
 | `/login`, `/logout` | GET, POST | Connexion / déconnexion |
 
@@ -36,6 +42,13 @@ Authentification HTTP Basic (e-mail + mot de passe). Sans identifiants : 401, su
 | `/api/annonces/{id}` | GET, PUT, DELETE | Détail (public) / modification et suppression (propriétaire) |
 | `/api/personnes` | GET, POST | Liste / inscription (`{"name", "email", "password"}`, public) |
 | `/api/personnes/{id}` | GET | Détail d'une personne |
+| `/api/personnes/{id}/favoris` | GET | Favoris de la personne (elle seule) |
+| `/api/personnes/{id}/favoris/{annonceId}` | POST, DELETE | Ajout / retrait d'un favori |
+| `/api/personnes/{id}/recherches` | GET, POST | Recherches sauvegardées (`{"query", "area", "state", "keyword"}`) |
+| `/api/recherches/{id}` | GET, PUT, DELETE | Détail / modification / suppression (propriétaire) |
+| `/api/recherches/{id}/notifications` | PATCH | `{"notifications": false}` |
+
+À la création d'une annonce, les recherches sauvegardées correspondantes (notifications actives, hors propriétaire) sont notifiées ; la notification est simulée dans les logs.
 
 Exemple :
 

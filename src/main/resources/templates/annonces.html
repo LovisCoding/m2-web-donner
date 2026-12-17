@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -26,6 +26,14 @@
             </label>
             <button type="submit">Rechercher</button>
             <a href="/annonces">Réinitialiser</a>
+        </form>
+
+        <form sec:authorize="isAuthenticated()" th:action="@{/recherches}" method="post">
+            <input type="hidden" name="q" th:value="${q}">
+            <input type="hidden" name="zone" th:value="${zone}">
+            <input type="hidden" name="etat" th:value="${etat}">
+            <input type="hidden" name="motCle" th:value="${motCle}">
+            <button type="submit">Sauvegarder cette recherche</button>
         </form>
 
         <p th:text="${annonces.size()} + ' annonce(s)'">0 annonce(s)</p>

@@ -1,11 +1,14 @@
 package fr.donner.web;
 
 import fr.donner.domain.DeliveryMode;
+import fr.donner.domain.Favorite;
 import fr.donner.domain.ItemState;
 import fr.donner.domain.Listing;
 import fr.donner.domain.Person;
+import fr.donner.repo.FavoriteRepository;
 import fr.donner.repo.ListingRepository;
 import fr.donner.repo.PersonRepository;
+import fr.donner.service.NotificationService;
 import jakarta.validation.Valid;
 import java.security.Principal;
 import java.time.ZoneId;
@@ -30,10 +33,15 @@ public class ListingController {
 
     private final ListingRepository listings;
     private final PersonRepository people;
+    private final FavoriteRepository favorites;
+    private final NotificationService notifications;
 
-    public ListingController(ListingRepository listings, PersonRepository people) {
+    public ListingController(ListingRepository listings, PersonRepository people,
+                             FavoriteRepository favorites, NotificationService notifications) {
         this.listings = listings;
         this.people = people;
+        this.favorites = favorites;
+        this.notifications = notifications;
     }
 
     @GetMapping("/")
@@ -64,7 +72,26 @@ public class ListingController {
         model.addAttribute("annonce", listing);
         model.addAttribute("datePublication", DATE_FORMAT.format(listing.getPublishedAt()));
         model.addAttribute("proprietaire", principal != null && listing.isOwnedBy(principal.getName()));
+        model.addAttribute("favori", principal != null
+                && favorites.existsByPersonIdAndListingId(current(principal).getId(), id));
         return "detail";
+    }
+
+    @PostMapping({"/annonces/{id:[0-9]+}/favoris", "/annonces/{id:[0-9]+}/favoris/"})
+    public String addFavorite(@PathVariable Long id, Principal principal) {
+        Listing listing = find(id);
+        Person person = current(principal);
+        if (!favorites.existsByPersonIdAndListingId(person.getId(), id)) {
+            favorites.save(new Favorite(person, listing));
+        }
+        return "redirect:/annonces/" + id;
+    }
+
+    @PostMapping({"/annonces/{id:[0-9]+}/favoris/supprimer", "/annonces/{id:[0-9]+}/favoris/supprimer/"})
+    public String removeFavorite(@PathVariable Long id, @RequestParam(required = false) String retour,
+                                 Principal principal) {
+        favorites.deleteByPersonIdAndListingId(current(principal).getId(), id);
+        return "espace".equals(retour) ? "redirect:/mon-espace" : "redirect:/annonces/" + id;
     }
 
     @GetMapping({"/annonces/nouvelle", "/annonces/nouvelle/"})
@@ -78,9 +105,8 @@ public class ListingController {
         if (errors.hasErrors()) {
             return showForm(model, form, "/annonces");
         }
-        Person owner = people.findByEmailIgnoreCase(principal.getName())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
-        Listing listing = listings.save(form.toListing(owner));
+        Listing listing = listings.save(form.toListing(current(principal)));
+        notifications.notifyMatchingSearches(listing);
         return "redirect:/annonces/" + listing.getId();
     }
 
@@ -106,6 +132,11 @@ public class ListingController {
     public String delete(@PathVariable Long id, Principal principal) {
         listings.delete(findOwned(id, principal));
         return "redirect:/annonces";
+    }
+
+    private Person current(Principal principal) {
+        return people.findByEmailIgnoreCase(principal.getName())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
     }
 
     private Listing find(Long id) {

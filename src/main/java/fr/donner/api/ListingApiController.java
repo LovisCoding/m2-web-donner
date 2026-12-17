@@ -8,6 +8,7 @@ import fr.donner.domain.Listing;
 import fr.donner.domain.Person;
 import fr.donner.repo.ListingRepository;
 import fr.donner.repo.PersonRepository;
+import fr.donner.service.NotificationService;
 import fr.donner.web.ListingForm;
 import jakarta.validation.Valid;
 import java.security.Principal;
@@ -33,13 +34,16 @@ public class ListingApiController {
 
     private final ListingRepository listings;
     private final PersonRepository people;
+    private final NotificationService notifications;
 
-    public ListingApiController(ListingRepository listings, PersonRepository people) {
+    public ListingApiController(ListingRepository listings, PersonRepository people,
+                                NotificationService notifications) {
         this.listings = listings;
         this.people = people;
+        this.notifications = notifications;
     }
 
-    private static EntityModel<Listing> toModel(Listing listing) {
+    static EntityModel<Listing> toModel(Listing listing) {
         return EntityModel.of(listing,
                 linkTo(methodOn(ListingApiController.class).one(listing.getId())).withSelfRel(),
                 linkTo(methodOn(PersonApiController.class).one(listing.getOwner().getId())).withRel("owner"),
@@ -66,7 +70,9 @@ public class ListingApiController {
     public ResponseEntity<EntityModel<Listing>> create(@Valid @RequestBody ListingForm form, Principal principal) {
         Person owner = people.findByEmailIgnoreCase(principal.getName())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
-        EntityModel<Listing> model = toModel(listings.save(form.toListing(owner)));
+        Listing listing = listings.save(form.toListing(owner));
+        notifications.notifyMatchingSearches(listing);
+        EntityModel<Listing> model = toModel(listing);
         return ResponseEntity.created(model.getRequiredLink("self").toUri()).body(model);
     }
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,6 +22,15 @@
             <li>Donné par : <span th:text="${annonce.owner.name}">Donateur</span></li>
             <li th:if="${!annonce.keywords.isEmpty()}" th:text="'Mots-clés : ' + ${#strings.setJoin(annonce.keywords, ', ')}">Mots-clés</li>
         </ul>
+
+        <th:block sec:authorize="isAuthenticated()">
+            <form th:if="${!favori}" th:action="@{/annonces/{id}/favoris(id=${annonce.id})}" method="post">
+                <button type="submit">Ajouter aux favoris</button>
+            </form>
+            <form th:if="${favori}" th:action="@{/annonces/{id}/favoris/supprimer(id=${annonce.id})}" method="post">
+                <button type="submit">Retirer des favoris</button>
+            </form>
+        </th:block>
 
         <div th:if="${proprietaire}">
             <a th:href="@{/annonces/{id}/modifier(id=${annonce.id})}">Modifier</a>

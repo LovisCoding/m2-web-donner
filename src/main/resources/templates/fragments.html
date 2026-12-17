@@ -5,6 +5,7 @@
     <nav>
         <a href="/annonces">Annonces</a>
         <a href="/annonces/nouvelle">Déposer une annonce</a>
+        <a sec:authorize="isAuthenticated()" href="/mon-espace">Mon espace</a>
         <th:block sec:authorize="isAnonymous()">
             <a href="/login">Connexion</a>
             <a href="/inscription">Inscription</a>

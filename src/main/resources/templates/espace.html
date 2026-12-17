@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mon espace - Donner</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header th:replace="~{fragments :: header}"></header>
+
+    <main>
+        <h1>Mon espace</h1>
+
+        <h2>Mes annonces</h2>
+        <p th:if="${mesAnnonces.isEmpty()}">Aucune annonce.</p>
+        <ul>
+            <li th:each="a : ${mesAnnonces}">
+                <a th:href="@{/annonces/{id}(id=${a.id})}" th:text="${a.title}">Titre</a>
+                - <span th:text="${a.area}">Lyon</span>
+            </li>
+        </ul>
+
+        <h2>Mes favoris</h2>
+        <p th:if="${mesFavoris.isEmpty()}">Aucun favori.</p>
+        <ul>
+            <li th:each="a : ${mesFavoris}">
+                <a th:href="@{/annonces/{id}(id=${a.id})}" th:text="${a.title}">Titre</a>
+                - <span th:text="${a.area}">Lyon</span>
+                <form class="inline" th:action="@{/annonces/{id}/favoris/supprimer(id=${a.id})}" method="post">
+                    <input type="hidden" name="retour" value="espace">
+                    <button type="submit">Retirer</button>
+                </form>
+            </li>
+        </ul>
+
+        <h2>Mes recherches</h2>
+        <p th:if="${mesRecherches.isEmpty()}">Aucune recherche sauvegardée.</p>
+        <ul>
+            <li th:each="s : ${mesRecherches}">
+                <a th:href="@{/annonces(q=${s.query},zone=${s.area},etat=${s.state},motCle=${s.keyword})}"
+                   th:text="${s.query ?: 'Toutes'} + ${s.area != null ? ' - ' + s.area : ''} + ${s.keyword != null ? ' - ' + s.keyword : ''}">Critères</a>
+                <th:block th:if="${s.state != null}"> - <th:block th:replace="~{fragments :: stateText(${s.state})}"></th:block></th:block>
+                <span th:text="${s.notifications ? '(notifications activées)' : '(notifications désactivées)'}"></span>
+                <form class="inline" th:action="@{/recherches/{id}/notifications(id=${s.id})}" method="post">
+                    <input type="hidden" name="actif" th:value="${!s.notifications}">
+                    <button type="submit" th:text="${s.notifications ? 'Désactiver' : 'Activer'}">Activer</button>
+                </form>
+                <form class="inline" th:action="@{/recherches/{id}/supprimer(id=${s.id})}" method="post">
+                    <button type="submit">Supprimer</button>
+                </form>
+            </li>
+        </ul>
+    </main>
+
+    <footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
