@@ -1,0 +1,13 @@
+services:
+  app:
+    build: .
+    ports:
+      - "${PORT:-2221}:2221"
+    environment:
+      DEMO_DATA: ${DEMO_DATA:-true}
+    volumes:
+      - donner-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  donner-data:

@@ -12,6 +12,16 @@ Plateforme de dons d'objets (TP Web Serveur, M2).
 
 Base H2 embarquée en développement (`./data/donner`), console sur `/h2-console`.
 
+### Docker
+
+```sh
+docker compose up -d --build         # http://localhost:2221
+PORT=8080 docker compose up -d       # autre port hôte
+docker compose down                  # (-v pour effacer la base)
+```
+
+La base H2 est conservée dans le volume `donner-data`.
+
 Au premier démarrage avec une base vide, les données de démo sont créées : 8 comptes (`camille@example.fr`, `yanis@example.fr`, `lea@example.fr`... avec comme mot de passe `password`) et 10 annonces. `DEMO_DATA=false` les désactive.
 
 ## Routes
